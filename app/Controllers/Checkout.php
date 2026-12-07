@@ -36,11 +36,18 @@ class Checkout extends BaseController
         $metode = $this->request->getPost('metode_pembayaran');
         $noResi = $this->generateResi();
 
+        $lat = $this->request->getPost('latitude');
+        $lng = $this->request->getPost('longitude');
+        $lat = (is_numeric($lat) && $lat >= -90  && $lat <= 90)  ? (float) $lat : null;
+        $lng = (is_numeric($lng) && $lng >= -180 && $lng <= 180) ? (float) $lng : null;
+
         $data = [
             'no_resi' => $noResi,
             'user_id' => $userId,
             'nama' => $this->request->getPost('nama'),
             'alamat' => $this->request->getPost('alamat'),
+            'latitude'          => $lat,
+            'longitude'         => $lng,
             'tanggal' => $this->request->getPost('tanggal'),
             'waktu' => $this->request->getPost('waktu'),
             'catatan' => $this->request->getPost('catatan'),

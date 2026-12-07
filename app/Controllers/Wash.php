@@ -159,6 +159,11 @@ class Wash extends BaseController
             $berat_per_item[$key] = (float) $row['berat'];
         }
 
+        // koordinat opsional; tidak valid -> kosong
+        $lat = $request->getPost('latitude');
+        $lng = $request->getPost('longitude');
+        $lat = (is_numeric($lat) && $lat >= -90  && $lat <= 90)  ? $lat : '';
+        $lng = (is_numeric($lng) && $lng >= -180 && $lng <= 180) ? $lng : '';
 
         $data = [
             'nama' => $request->getPost('nama'),
@@ -166,7 +171,9 @@ class Wash extends BaseController
             'harga_jenis_layanan' => $harga_per_kg,
             'berat_satuan' => $berat_per_item,
             'berat' => $request->getPost('berat'),
-            'alamat' => $request->getPost('alamat'),
+            'alamat' => $request->getPost('alamat'),    
+            'latitude'  => $lat,
+            'longitude' => $lng,
             'catatan' => $request->getPost('catatan'),
             'tanggal' => $request->getPost('tanggal'),
             'waktu' => $request->getPost('waktu'),

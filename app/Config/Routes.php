@@ -74,3 +74,10 @@ $routes->post('profil/update', [\App\Controllers\ProfilController::class, 'updat
 
 // callback
 $routes->post('/checkout/callback', [\App\Controllers\Checkout::class, 'callback']);
+
+// Optimasi rute jemput-antar (Algoritma Genetika)
+$routes->get('route-optimasi', [\App\Controllers\RouteController::class, 'index']);
+$routes->post('route/hitung', [\App\Controllers\RouteController::class, 'hitung']);
+$routes->post('route/eksperimen', [\App\Controllers\RouteController::class, 'eksperimen']);
+$routes->get('route/ekspor', [\App\Controllers\RouteController::class, 'ekspor']);
+

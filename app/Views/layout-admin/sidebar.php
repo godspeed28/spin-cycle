@@ -79,6 +79,12 @@
                               <p>Order</p>
                           </a>
                       </li>
+                      <li class="nav-item <?= (uri_string() == 'route-optimasi') ? 'active' : '' ?>">
+                          <a href="<?= base_url('route-optimasi') ?>">
+                              <i class="fas fa-route"></i>
+                              <p>Optimasi Rute</p>
+                          </a>
+                      </li>
                       <li class="nav-item <?= (uri_string() == 'report') ? 'active' : '' ?>">
                           <a href="<?= base_url('report') ?>">
                               <i class="fas fa-money-check-alt"></i>

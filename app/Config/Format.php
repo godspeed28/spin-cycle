@@ -61,4 +61,13 @@ class Format extends BaseConfig
         'application/xml'  => 0,
         'text/xml'         => 0,
     ];
+
+     /**
+     * --------------------------------------------------------------------------
+     * Maximum depth for JSON encoding
+     * --------------------------------------------------------------------------
+     *
+     * @var int
+     */
+    public int $jsonEncodeDepth = 512;
 }

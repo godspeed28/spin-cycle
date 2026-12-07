@@ -12,6 +12,8 @@ class OrderModel extends Model
         'user_id',
         'nama',
         'alamat',
+        'latitude',
+        'longitude',
         'tanggal',
         'waktu',
         'catatan',

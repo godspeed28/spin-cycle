@@ -144,6 +144,8 @@
         <input type="hidden" name="total_berat" value="<?= esc($berat) ?>">
         <input type="hidden" name="total_harga" value="<?= $total_harga + $jasa_express ?>">
         <input type="hidden" name="jenis_pakaian" value='<?= esc($jenis_pakaian) ?>'>
+        <input type="hidden" name="latitude"  value="<?= esc($latitude) ?>">
+        <input type="hidden" name="longitude" value="<?= esc($longitude) ?>">
         <?php foreach ($jenisPakaian as $namaPakaian => $jumlah) : ?>
             <input type="hidden" name="nama_pakaian[]" value="<?= $namaPakaian ?>">
             <input type="hidden" name="jumlah[]" value="<?= $jumlah ?>">

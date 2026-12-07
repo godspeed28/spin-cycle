@@ -60,6 +60,9 @@
                                     <div class="invalid-feedback">
                                         <?= isset($validation) ? $validation->getError('alamat') : '' ?>
                                     </div>
+                                    <input type="hidden" name="latitude"  id="latitude"  value="<?= esc(old('latitude')) ?>">
+<input type="hidden" name="longitude" id="longitude" value="<?= esc(old('longitude')) ?>">
+<small id="infoKoordinat" class="text-success d-block"></small>
                                     <button type="button" class="btn btn-sm btn-link mt-1 p-0 text-decoration-none" data-bs-toggle="modal" data-bs-target="#alamatModal">
                                         <i class="bi bi-geo-alt"></i> Gunakan lokasi saat ini
                                     </button>
@@ -561,79 +564,60 @@
     });
 
     // Inisialisasi map untuk alamat (placeholder)
-    document.getElementById('alamatModal').addEventListener('shown.bs.modal', function() {
-        // Implementasi map akan ditambahkan di sini
-        console.log('Map initialized');
-    });
+   let map, marker;
 
-    document.getElementById('confirmLocation').addEventListener('click', function() {
-        if (navigator.geolocation) {
-            navigator.geolocation.getCurrentPosition(
-                function(position) {
-                    const lat = position.coords.latitude;
-                    const lon = position.coords.longitude;
+function setTitik(lat, lon) {
+    if (marker) {
+        marker.setLatLng([lat, lon]);
+    } else {
+        marker = L.marker([lat, lon], { draggable: true }).addTo(map);
+        marker.on('dragend', e => {
+            const p = e.target.getLatLng();
+            setTitik(p.lat, p.lng);
+        });
+    }
+}
 
-                    const apiKey = 'pk.bb4a60a3e125725f16bb0efbd3da2fae';
+document.getElementById('alamatModal').addEventListener('shown.bs.modal', function () {
+    if (map) {
+        map.invalidateSize();
+        return;
+    }
 
-                    fetch(`https://us1.locationiq.com/v1/reverse.php?key=${apiKey}&lat=${lat}&lon=${lon}&format=json`)
-                        .then(response => response.json())
-                        .then(data => {
-                            const alamat = data.display_name;
-                            document.querySelector('textarea[name="alamat"]').value = alamat;
+    // titik awal: sekitar Wonosobo, bukan [0,0]
+    map = L.map('map').setView([-6.9787, 110.4041], 14);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
 
-                            showAlert('success', 'Lokasi Ditemukan', 'Alamat Anda berhasil diisi otomatis dari lokasi saat ini.');
-                            const modal = bootstrap.Modal.getInstance(document.getElementById('alamatModal'));
-                            modal.hide();
-                        })
-                        .catch(error => {
-                            console.error(error);
-                            showAlert('error', 'Gagal Mengambil Alamat', 'Terjadi kesalahan saat mengambil alamat dari lokasi.');
-                        });
-                },
-                function(error) {
-                    showAlert('error', 'Izin Lokasi Ditolak', 'Tidak dapat mengakses lokasi. Pastikan izin lokasi sudah diaktifkan.');
-                }
-            );
-        } else {
-            showAlert('error', 'Browser Tidak Mendukung', 'Perangkat Anda tidak mendukung fitur lokasi.');
+    // klik peta = pindahkan penanda
+    map.on('click', e => setTitik(e.latlng.lat, e.latlng.lng));
+
+    // coba pakai posisi pengguna sebagai titik awal
+    if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(pos => {
+            map.setView([pos.coords.latitude, pos.coords.longitude], 16);
+            setTitik(pos.coords.latitude, pos.coords.longitude);
+        }, () => {
+            showAlert('warning', 'Lokasi Tidak Terdeteksi',
+                'Klik pada peta untuk menandai lokasi penjemputan Anda.');
+        });
+    }
+});
+
+fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}&accept-language=id`)
+    .then(r => r.json())
+    .then(data => {
+        if (data.display_name) {
+            document.querySelector('textarea[name="alamat"]').value = data.display_name;
         }
-    });
-
-    let map; // Global agar bisa diakses ulang
-    let marker;
-
-    document.getElementById('alamatModal').addEventListener('shown.bs.modal', function() {
-        if (!map) {
-            map = L.map('map').setView([0, 0], 13); // Set default awal
-
-            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                attribution: '&copy; OpenStreetMap contributors'
-            }).addTo(map);
-
-            if (navigator.geolocation) {
-                navigator.geolocation.getCurrentPosition(function(position) {
-                    const lat = position.coords.latitude;
-                    const lon = position.coords.longitude;
-
-                    map.setView([lat, lon], 16);
-
-                    if (marker) {
-                        marker.setLatLng([lat, lon]);
-                    } else {
-                        marker = L.marker([lat, lon]).addTo(map)
-                            .bindPopup('Lokasi Anda Saat Ini')
-                            .openPopup();
-                    }
-                }, function(err) {
-                    console.error(err);
-                    showAlert('error', 'Gagal Mengakses Lokasi', 'Pastikan Anda memberikan izin lokasi ke browser.');
-                });
-            } else {
-                showAlert('error', 'Tidak Didukung', 'Browser tidak mendukung fitur lokasi.');
-            }
-        } else {
-            map.invalidateSize(); // Jika sudah ada, atur ulang tampilan
-        }
+        modal.hide();
+        showAlert('success', 'Lokasi Tersimpan', 'Titik penjemputan dan alamat berhasil diisi.');
+    })
+    .catch(() => {
+        modal.hide();
+        showAlert('warning', 'Titik Tersimpan',
+            'Koordinat tersimpan, tapi alamat gagal diisi otomatis. Silakan ketik alamat manual.');
     });
 </script>
 
